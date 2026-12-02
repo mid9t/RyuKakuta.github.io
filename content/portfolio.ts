@@ -83,7 +83,7 @@ export const socials: SocialLink[] = [
 export const experiences: Experience[] = [
   {
     period: "February 2026 — Current",
-    role: "AI Evaluation Engineer (Contract), Post-Training",
+    role: "AI Evaluation Engineer, Post-Training",
     company: "Handshake",
     href: "https://joinhandshake.com",
     description:
