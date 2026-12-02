@@ -50,23 +50,28 @@ export type Publication = {
   links: { pdf?: string; arxiv?: string; code?: string };
 };
 
+export const metaDescription =
+  "Research in AI safety, interpretability, uncertainty estimation, and model evaluation. Exploring how to understand and evaluate increasingly capable AI systems.";
+
 export const profile = {
   name: "Ryu Kakuta",
-  role: "AI Evaluation Engineer",
-  eyebrow: "Model Evaluation · AI Safety · Uncertainty",
-  headline: "I test whether a model's signals can be trusted.",
-  bio: "At Handshake I build RL environments and containerized coding tasks that stress-test frontier agents. My research asks three things: is the uncertainty signal real, is the measured gain real, and when should a safety monitor hand off?",
-  availability: "Open to talk AI safety, uncertainty & honest evaluation",
+  role: "AI Safety Research",
+  eyebrow: "AI Safety · Interpretability · Evaluation",
+  headline: "I study whether we can trust what AI systems tell us.",
+  bio: "Understanding uncertainty, detecting false discoveries, and evaluating AI systems beyond their outputs.",
+  availability: "Open to conversations on AI safety research",
   email: "kakuryu555@gmail.com",
   resumeUrl:
     "https://drive.google.com/file/d/1C9Dhx1d-iXLT55JD-BOZ-fEj9R-vqj1i/view?usp=sharing",
   ogImage: `${BASE_PATH}/assets/images/profile.jpg`,
 };
 
-export const credentials = [
-  { label: "Now", value: "Handshake" },
-  { label: "Before", value: "Fractal Analytics" },
-  { label: "Education", value: "UC Berkeley, Data Sci." },
+export const keywords = [
+  "AI Safety",
+  "Interpretability",
+  "Uncertainty Estimation",
+  "Model Evaluation",
+  "AI Auditing",
 ];
 
 export const socials: SocialLink[] = [
@@ -113,44 +118,6 @@ export const experiences: Experience[] = [
 
 export const projects: Project[] = [
   {
-    title: "Activation Probes",
-    tier: "featured",
-    statusLabel: "Current build",
-    area: "AI safety",
-    links: [{ label: "GitHub", href: "https://github.com/mid9t/Activation-Monitoring" }],
-    description:
-      "A two-stage harmful-request monitor. A linear probe on frozen Llama-3-8B-Instruct activations decides about 95% of traffic; Llama Guard 3 takes the uncertain rest within a 5% deferral budget.",
-    question:
-      "Question: do ensemble disagreement and residual-stream density beat the margin baseline on three held-out shifts?",
-    technologies: ["PyTorch", "Llama-3-8B", "Linear Probes", "Llama Guard 3"],
-  },
-  {
-    title: "Skeptic",
-    tier: "selected",
-    statusLabel: "In progress",
-    area: "Agent evaluation",
-    links: [
-      { label: "Repo", href: "https://github.com/Jamestilfords/self-refuting-swarm" },
-      {
-        label: "Slides",
-        href: "https://drive.google.com/file/d/1q5qw0HwisfLB8DVg4BVWJDic7mPog4Yk/view?usp=sharing",
-      },
-    ],
-    description:
-      "Measures false discoveries in agent-driven research loops. One stream of agent-proposed model changes runs through three acceptance rules (keep-if-better, Thresholdout, a statistical critic), with sealed test data and a pre-registered ledger.",
-    technologies: ["Python", "Modal Sandboxes", "Paired Bootstrap", "Holm"],
-  },
-  {
-    title: "ER-1: Epistemic Ranker",
-    tier: "selected",
-    statusLabel: "Finished 2026",
-    area: "Uncertainty",
-    links: [{ label: "GitHub", href: "https://github.com/mid9t/ER-1-Epistemic-Ranker-" }],
-    description:
-      "Does density-aware EDL, ported from vision to BERT, improve out-of-scope detection? No: plain EDL vacuity scored AUROC 0.9763 against 0.9713 for the density variant over 5 seeds, within seed noise.",
-    technologies: ["PyTorch", "EDL", "HuggingFace", "CLINC150"],
-  },
-  {
     title: "GeoGenie",
     tier: "selected",
     statusLabel: "",
@@ -195,31 +162,38 @@ export const externalArticles: ExternalArticle[] = [
     href: "https://medium.com/data-science-collective/does-density-help-out-of-scope-detection-auditing-daedl-on-bert-04fcdb7ac8d4",
     date: "2026-MM-DD",
     summary:
-      "The public write-up of ER-1: plain evidential vacuity matched the density-scaled variant, so the density term did not earn its place.",
+      "The public write-up of Epic Ranker. On CLINC150, multiplicative density scaling did not earn a better out-of-scope detector.",
     detail:
-      "Density-aware EDL, ported from vision to BERT and tested on CLINC150 over 5 seeds. Plain evidential vacuity scored AUROC 0.9763 against 0.9713 for the density variant, a gap inside seed noise.",
+      "Density-aware evidential deep learning, ported from vision to BERT and tested on CLINC150. The project page carries the repository's seed-mean table; this essay is the public write-up.",
     codeHref: "https://github.com/mid9t/ER-1-Epistemic-Ranker-",
   },
 ];
 
-/** Formal papers. Empty until titles, authors, and links are supplied. */
+/** Formal papers. Empty until a real title, author list, and link exist. */
 export const publications: Publication[] = [];
 
-export function featuredProject(): Project | undefined {
-  return projects.find((project) => project.tier === "featured");
-}
+/**
+ * Topics being written up. These are not submissions and not acceptances.
+ * ICML is a target venue only.
+ */
+export const manuscripts: Manuscript[] = [
+  {
+    topic: "False discovery rates in automated research",
+    status: "In preparation",
+    note: "Draws on Skeptic. No manuscript title yet. ICML is a target venue, not a submission or an acceptance.",
+  },
+  {
+    topic: "Activation-based probing and monitoring",
+    status: "In preparation",
+    note: "Draws on the activation-monitoring study. No manuscript title yet. ICML is a target venue, not a submission or an acceptance.",
+  },
+];
 
-export function projectsByTier(tier: Project["tier"]): Project[] {
-  return projects.filter((project) => project.tier === tier);
-}
-
-export function projectMeta(project: Project): string {
-  return [project.statusLabel, project.area].filter(Boolean).join(" · ");
-}
-
-export function formatTechnologies(technologies: string[]): string {
-  return technologies.slice(0, 4).join(" · ");
-}
+export type Manuscript = {
+  topic: string;
+  status: "In preparation";
+  note: string;
+};
 
 export function publicationHref(publication: Publication): string {
   return publication.links.pdf ?? publication.links.arxiv ?? publication.links.code ?? "";

@@ -11,16 +11,15 @@ export function FeaturedInk() {
   if (featured.kind === "external") {
     const article = featured.article;
     return (
-      <SiteLink href={article.href} className="ink card-link block min-w-0 bg-ink px-8 py-8 text-paper sm:px-10">
-        <p className="flex items-center gap-3 text-label font-semibold uppercase">
-          <span className="size-2.5 shrink-0 bg-accent" aria-hidden="true" />
+      <SiteLink href={article.href} className="block max-w-[44rem] border border-rule p-6 sm:p-8">
+        <p className="text-label font-medium text-text-3 uppercase">
           Published · {article.outlet}
         </p>
-        <h2 className="mt-4 text-[26px] leading-[1.2] font-bold tracking-[-0.02em]">{article.title}</h2>
-        <p className="mt-4 text-small text-on-ink-2">{article.detail ?? article.summary}</p>
-        <p className="mt-5 inline-flex items-center gap-1 text-nav font-semibold text-paper">
+        <h2 className="mt-3 font-serif text-item font-medium text-ink">{article.title}</h2>
+        <p className="mt-3 text-small text-text-2">{article.detail ?? article.summary}</p>
+        <p className="mt-5 inline-flex items-center gap-1 text-nav font-medium text-accent">
           Read on {article.platform}
-          <ArrowRight aria-hidden="true" strokeWidth={2} className="size-4" />
+          <ArrowRight aria-hidden="true" strokeWidth={1.75} className="size-4" />
         </p>
       </SiteLink>
     );
@@ -31,32 +30,25 @@ export function FeaturedInk() {
   const label = publication.links.pdf ? "PDF" : publication.links.arxiv ? "arXiv" : "Code";
   const body = (
     <>
-      <p className="flex items-center gap-3 text-label font-semibold uppercase">
-        <span className="size-2.5 shrink-0 bg-accent" aria-hidden="true" />
-        Paper
-      </p>
-      <h2 className="mt-4 text-[26px] leading-[1.2] font-bold tracking-[-0.02em]">
-        {publication.title}
-      </h2>
-      <Citation publication={publication} onInk className="mt-3" />
-      {publication.abstract ? (
-        <p className="mt-4 text-small text-on-ink-2">{publication.abstract}</p>
-      ) : null}
+      <p className="text-label font-medium text-text-3 uppercase">Paper</p>
+      <h2 className="mt-3 font-serif text-item font-medium text-ink">{publication.title}</h2>
+      <Citation publication={publication} className="mt-3" />
+      {publication.abstract ? <p className="mt-3 text-small text-text-2">{publication.abstract}</p> : null}
       {href ? (
-        <p className="mt-5 inline-flex items-center gap-1 text-nav font-semibold text-paper">
+        <p className="mt-5 inline-flex items-center gap-1 text-nav font-medium text-accent">
           {label}
-          <ArrowRight aria-hidden="true" strokeWidth={2} className="size-4" />
+          <ArrowRight aria-hidden="true" strokeWidth={1.75} className="size-4" />
         </p>
       ) : null}
     </>
   );
 
   if (!href) {
-    return <article className="ink min-w-0 bg-ink px-8 py-8 text-paper sm:px-10">{body}</article>;
+    return <article className="max-w-[44rem] border border-rule p-6 sm:p-8">{body}</article>;
   }
 
   return (
-    <SiteLink href={href} className="ink card-link block min-w-0 bg-ink px-8 py-8 text-paper sm:px-10">
+    <SiteLink href={href} className="block max-w-[44rem] border border-rule p-6 sm:p-8">
       {body}
     </SiteLink>
   );

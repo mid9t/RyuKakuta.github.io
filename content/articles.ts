@@ -1,34 +1,21 @@
 import { BASE_PATH } from "@/lib/site";
 
+export type ArticleGroup = "technical" | "essay";
+
 export type Article = {
   slug: string;
   label: string;
   category: string;
+  group: ArticleGroup;
   date: string; // ISO (YYYY-MM-DD)
   title: string;
   dek: string;
 };
 
-export const publicationsTitle = "Publications & research notes";
+export const publicationsTitle = "Publications & Writing";
 
-const COUNT_WORDS = [
-  "Zero",
-  "One",
-  "Two",
-  "Three",
-  "Four",
-  "Five",
-  "Six",
-  "Seven",
-  "Eight",
-  "Nine",
-  "Ten",
-];
-
-export function publicationsLead(count: number): string {
-  const label = COUNT_WORDS[count] ?? String(count);
-  const pieces = count === 1 ? "piece" : "pieces";
-  return `One question runs through all of it: can a model's uncertainty be trusted enough to act on? ${label} ${pieces}, newest first.`;
+export function publicationsLead(): string {
+  return "Research notes, technical articles, and essays. Manuscripts are listed only at the status they have actually reached.";
 }
 
 /**
@@ -42,6 +29,7 @@ export const articles: Article[] = [
     slug: "evidential_bert_part2",
     label: "Featured",
     category: "Theory + Engineering",
+    group: "technical",
     date: "2026-10-15",
     title:
       "Evidential BERT on CLINC150, part 2: measuring whether the density term earns its place",
@@ -51,6 +39,7 @@ export const articles: Article[] = [
     slug: "evidential_bert_article",
     label: "Report",
     category: "Theory + Engineering",
+    group: "technical",
     date: "2026-07-21",
     title:
       "Evidential BERT on CLINC150: what breaks when you port density-aware EDL from pixels to language",
@@ -60,6 +49,7 @@ export const articles: Article[] = [
     slug: "classic-edl-analysis",
     label: "Analysis",
     category: "Evaluation",
+    group: "technical",
     date: "2026-04-09",
     title: "EDL Phase 2 — PDF Analysis & Evaluation",
     dek: "What the source PDF is actually arguing, mapped onto actionable phase work: ERU/MI, routing decisions, metrics, and OOD behavior.",
@@ -68,6 +58,7 @@ export const articles: Article[] = [
     slug: "edl-summary",
     label: "Reference",
     category: "Metrics",
+    group: "technical",
     date: "2026-04-08",
     title: "EDL Robustness & Metrics",
     dek: "Robustness findings, early-exit cross-encoder inference, and a practical metric panel for compute-gated ranking with Dirichlet evidence.",
@@ -76,6 +67,7 @@ export const articles: Article[] = [
     slug: "edl-debate",
     label: "Debate",
     category: "Critique",
+    group: "essay",
     date: "2026-03-28",
     title: "Are EDL's Uncertainty Claims a Mirage?",
     dek: "A collegial multi-agent debate on whether Evidential Deep Learning constitutes genuine uncertainty quantification — or a well-calibrated mirage.",
@@ -84,6 +76,7 @@ export const articles: Article[] = [
     slug: "evidential-deep-learning",
     label: "Essay",
     category: "Systems",
+    group: "essay",
     date: "2026-03-25",
     title: "Bridging Research LLMs and Business Reality via Evidential Deep Learning",
     dek: "Why uncertainty quantification and early exiting are not merely academic curiosities — but a structural necessity for deploying research-grade LLMs under real business constraints.",
@@ -115,4 +108,8 @@ export function formatArticleMonth(iso: string): string {
 
 export function articleHref(slug: string): string {
   return `${BASE_PATH}/articles/${slug}/`;
+}
+
+export function articlesByGroup(group: ArticleGroup): Article[] {
+  return sortedArticles().filter((article) => article.group === group);
 }
