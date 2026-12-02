@@ -133,7 +133,7 @@ export const projects: Project[] = [
       { label: "Repo", href: "https://github.com/Jamestilfords/self-refuting-swarm" },
       {
         label: "Slides",
-        href: "https://drive.google.com/file/d/1AcFYQGjtcfUy0MQgPs4nuv7faYg9P0rR/view?usp=sharing",
+        href: "https://drive.google.com/file/d/1q5qw0HwisfLB8DVg4BVWJDic7mPog4Yk/view?usp=sharing",
       },
     ],
     description:
