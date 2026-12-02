@@ -1,35 +1,48 @@
-import { credentials, featuredProject, profile } from "@/content/portfolio";
-import { cn } from "@/lib/cn";
-import { FeatureBlock } from "@/components/home/feature-block";
+import { keywords, profile, socials } from "@/content/portfolio";
+import { Container } from "@/components/site/container";
+import { SiteLink } from "@/components/site/site-link";
 
 export function Hero() {
-  const featured = featuredProject();
+  const profiles = socials.filter((item) => item.label !== "Email");
 
   return (
-    <section id="top" aria-labelledby="home-heading" className="pt-12">
-      <div className="mx-auto w-full max-w-[1280px] px-5 sm:px-10">
-        <div className="split-420">
-          <div className="hero-copy flex h-full min-w-0 flex-col">
-            <p className="text-label font-semibold text-text-3 uppercase">{profile.eyebrow}</p>
-            <h1 id="home-heading" className="mt-4 text-display font-bold text-ink">
-              {profile.headline}
-            </h1>
-            <p className="mt-5 max-w-[34em] text-lead text-text-2">{profile.bio}</p>
-            <dl className="credentials mt-auto grid grid-cols-3 border-t border-ink pt-4">
-              {credentials.map((item, index) => (
-                <div
-                  key={item.label}
-                  className={cn("min-w-0", index > 0 && "border-l border-rule pl-3")}
-                >
-                  <dt className="text-[13px] leading-snug text-text-3">{item.label}</dt>
-                  <dd className="mt-1 text-[13px] leading-snug font-semibold text-ink">{item.value}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-          {featured ? <FeatureBlock project={featured} /> : null}
+    <section id="top" aria-labelledby="home-heading" className="pt-16 pb-20 sm:pt-24 sm:pb-28">
+      <Container>
+        <p className="text-label font-medium text-text-3 uppercase">{profile.eyebrow}</p>
+        <h1
+          id="home-heading"
+          className="mt-5 max-w-[12em] font-serif text-display font-medium text-balance text-ink"
+        >
+          {profile.headline}
+        </h1>
+        <p className="mt-6 max-w-[36rem] text-lead text-text-2">{profile.bio}</p>
+        <ul aria-label="Research areas" className="mt-8 flex max-w-[40rem] flex-wrap gap-x-5 gap-y-2">
+          {keywords.map((keyword) => (
+            <li key={keyword} className="text-meta text-text-3">
+              {keyword}
+            </li>
+          ))}
+        </ul>
+        <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-nav">
+          <a href="#research" className="font-medium text-ink">
+            Research
+          </a>
+          <a href="#writing" className="font-medium text-ink">
+            Writing
+          </a>
+          <SiteLink href={`mailto:${profile.email}`} className="text-text-2">
+            Email
+          </SiteLink>
+          {profiles.map((item) => (
+            <SiteLink key={item.label} href={item.href} className="text-text-2">
+              {item.label}
+            </SiteLink>
+          ))}
+          <SiteLink href={profile.resumeUrl} className="text-text-2">
+            Résumé
+          </SiteLink>
         </div>
-      </div>
+      </Container>
     </section>
   );
 }

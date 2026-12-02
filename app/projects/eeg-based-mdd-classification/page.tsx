@@ -5,7 +5,7 @@ import { SiteFooter } from "@/components/site/site-footer";
 import { Container } from "@/components/site/container";
 
 export const metadata: Metadata = {
-  title: "EEG-Based MDD Classification — Ryu Kakuta",
+  title: "EEG-Based MDD Classification",
   description:
     "Project detail: EEG-Based MDD Classification via Effective Connectivity (CNNs).",
 };
@@ -16,15 +16,15 @@ export default function EegProjectPage() {
   return (
     <>
       <SiteHeader />
-      <main>
-        <Container className="pt-12 pb-18">
+      <main id="main">
+        <Container className="pt-12 pb-20">
           <article className="max-w-[65ch]">
             <p className="text-meta text-text-3">{TECHNOLOGIES.join(" · ")}</p>
-            <h1 className="mt-3 text-feature font-bold text-ink">
+            <h1 className="mt-3 font-serif text-feature font-medium text-ink">
               EEG-Based MDD Classification via Effective Connectivity (CNNs)
             </h1>
 
-            <h2 className="mt-10 text-item font-bold text-ink">Overview</h2>
+            <h2 className="mt-10 font-serif text-item font-medium text-ink">Overview</h2>
             <p className="mt-3 text-body text-text-2">
               An end-to-end machine learning pipeline for classifying Major Depressive Disorder
               (MDD) from EEG recordings, built around effective-connectivity features and
@@ -32,7 +32,7 @@ export default function EegProjectPage() {
               leakage prevention in a high-stakes clinical setting.
             </p>
 
-            <h2 className="mt-10 text-item font-bold text-ink">Methodology</h2>
+            <h2 className="mt-10 font-serif text-item font-medium text-ink">Methodology</h2>
             <p className="mt-3 text-body text-text-2">
               We employed Granger Causality to establish effective connectivity between EEG
               channels, creating connectivity matrices that served as input to Convolutional Neural
@@ -40,7 +40,7 @@ export default function EegProjectPage() {
               connectivity data while remaining computationally efficient.
             </p>
 
-            <h2 className="mt-10 text-item font-bold text-ink">Key Challenges</h2>
+            <h2 className="mt-10 font-serif text-item font-medium text-ink">Key Challenges</h2>
             <ul className="mt-3 list-disc space-y-2 pl-5 text-body text-text-2">
               <li>Preventing data leakage in time-series cross-validation</li>
               <li>Ensuring model interpretability for clinical acceptance</li>
@@ -48,7 +48,7 @@ export default function EegProjectPage() {
               <li>Validating performance on unseen, real-world data</li>
             </ul>
 
-            <h2 className="mt-10 text-item font-bold text-ink">Results</h2>
+            <h2 className="mt-10 font-serif text-item font-medium text-ink">Results</h2>
             <p className="mt-3 text-body text-text-2">
               The model achieved promising classification accuracy while maintaining
               interpretability. Feature-importance analysis revealed key connectivity patterns that
@@ -56,7 +56,7 @@ export default function EegProjectPage() {
               activity.
             </p>
 
-            <h2 className="mt-10 text-item font-bold text-ink">Impact</h2>
+            <h2 className="mt-10 font-serif text-item font-medium text-ink">Impact</h2>
             <p className="mt-3 text-body text-text-2">
               This work demonstrates the potential of machine learning in mental-health
               diagnostics, emphasizing the importance of rigorous evaluation practices in

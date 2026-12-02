@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BASE_PATH } from "@/lib/site";
+import { BASE_PATH, withBase } from "@/lib/site";
 
 type SiteLinkProps = {
   href: string;
@@ -13,6 +13,14 @@ function withNewTab(label: string | undefined): string | undefined {
   return label.includes("opens in new tab") ? label : `${label} (opens in new tab)`;
 }
 
+/**
+ * Article bodies are hand-authored HTML in `public/articles/<slug>/`, not App
+ * Router pages. Client-side navigation would miss them.
+ */
+function isHandAuthoredArticle(path: string): boolean {
+  return /^\/articles\/[^/]+\/?$/.test(path);
+}
+
 /** Internal app routes use next/link. Prefixed static paths and external URLs use <a>. */
 export function SiteLink({ href, className, ariaLabel, children }: SiteLinkProps) {
   if (href.startsWith("mailto:")) {
@@ -23,18 +31,19 @@ export function SiteLink({ href, className, ariaLabel, children }: SiteLinkProps
     );
   }
 
-  if (href.startsWith(BASE_PATH)) {
-    const local = href.slice(BASE_PATH.length) || "/";
+  const local = href.startsWith(BASE_PATH) ? href.slice(BASE_PATH.length) || "/" : href;
+
+  if (isHandAuthoredArticle(local)) {
     return (
-      <Link href={local} className={className} aria-label={ariaLabel}>
+      <a href={withBase(local)} className={className} aria-label={ariaLabel}>
         {children}
-      </Link>
+      </a>
     );
   }
 
-  if (href.startsWith("/") || href.startsWith("#")) {
+  if (local.startsWith("/") || local.startsWith("#")) {
     return (
-      <Link href={href} className={className} aria-label={ariaLabel}>
+      <Link href={local} className={className} aria-label={ariaLabel}>
         {children}
       </Link>
     );
