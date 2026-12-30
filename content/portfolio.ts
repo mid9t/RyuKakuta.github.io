@@ -11,33 +11,26 @@ export type Experience = {
   company: string;
   href: string;
   description: string;
-  technologies: string[];
 };
 
-export type ProjectLink = { label: string; href: string };
+export type Education = {
+  period: string;
+  school: string;
+  program: string;
+};
 
 export type Project = {
   title: string;
-  links: ProjectLink[];
-  description: string;
-  question?: string;
-  short?: string;
-  technologies: string[];
-  statusLabel: string;
+  href: string;
+  short: string;
   area: string;
-  tier: "featured" | "selected" | "also";
 };
 
 export type ExternalArticle = {
   title: string;
-  outlet: string;
   platform: string;
   href: string;
   date: string;
-  summary: string;
-  /** Longer standfirst for the publications-page ink block. */
-  detail?: string;
-  codeHref?: string;
 };
 
 export type Publication = {
@@ -46,8 +39,12 @@ export type Publication = {
   venue: string;
   year: number;
   date: string;
-  abstract?: string;
   links: { pdf?: string; arxiv?: string; code?: string };
+};
+
+export type Manuscript = {
+  topic: string;
+  projectSlug: string;
 };
 
 export const metaDescription =
@@ -55,145 +52,115 @@ export const metaDescription =
 
 export const profile = {
   name: "Ryu Kakuta",
-  role: "AI Safety Research",
-  eyebrow: "AI Safety · Interpretability · Evaluation",
   headline: "I study whether we can trust what AI systems tell us.",
-  bio: "Understanding uncertainty, detecting false discoveries, and evaluating AI systems beyond their outputs.",
-  availability: "Open to conversations on AI safety research",
+  availability: "Open to AI safety research conversations",
   email: "kakuryu555@gmail.com",
   resumeUrl:
     "https://drive.google.com/file/d/1C9Dhx1d-iXLT55JD-BOZ-fEj9R-vqj1i/view?usp=sharing",
   ogImage: `${BASE_PATH}/assets/images/profile.jpg`,
 };
 
-export const keywords = [
-  "AI Safety",
-  "Interpretability",
-  "Uncertainty Estimation",
-  "Model Evaluation",
-  "AI Auditing",
+export const intro = {
+  motivation:
+    "As AI grows more capable, we risk settling for checking its outputs. I want to build methods that let people understand, audit, and oversee the systems behind them.",
+  /** The linked phrase sits between `before` and `after`. */
+  current: {
+    before: "I’m currently working on ",
+    linkLabel: "a project",
+    href: "/projects/activation-monitoring/",
+    after:
+      " that tests whether density or uncertainty signals carry information about harmful and jailbreak prompts. I’ve rebuilt DeepMind’s probe-to-LLM cascade study with open models and datasets so others can replicate it, and my next step is to test the two signals. In 2027, I plan to work on scheming and obfuscation.",
+  },
+};
+
+export const interests = [
+  {
+    label: "Current work",
+    areas: ["Uncertainty & calibration", "AI auditing & evaluation", "AI safety monitoring"],
+  },
+  { label: "Broader interest", areas: ["Mechanistic interpretability"] },
 ];
 
 export const socials: SocialLink[] = [
+  { label: "Email", href: `mailto:${profile.email}` },
   { label: "GitHub", href: "https://github.com/mid9t" },
   { label: "LinkedIn", href: "https://www.linkedin.com/in/kakury/" },
-  { label: "Email", href: `mailto:${profile.email}` },
 ];
 
 export const experiences: Experience[] = [
   {
-    period: "February 2026 — Current",
+    period: "Feb 2026 – now",
     role: "AI Evaluation Engineer, Post-Training",
     company: "Handshake",
     href: "https://joinhandshake.com",
-    description:
-      "RL environments and containerized coding tasks for frontier agents: scoring gates, difficulty calibration (avg@8 ≤ 0.5), and telling task-design failures from harness failures.",
-    technologies: [
-      "Python",
-      "Docker",
-      "Evaluation Harnesses",
-      "Agent Evaluation",
-      "Reproducibility",
-    ],
+    description: "RL environments and coding tasks for frontier agents",
   },
   {
-    period: "February 2025 — December 2025",
+    period: "Feb 2025 – Dec 2025",
     role: "Research Software Engineer Intern, ML Infrastructure",
     company: "Fractal Analytics",
     href: "https://fractal.ai",
-    description:
-      "Built an ML system for sales-forecast anomaly diagnosis, with data-quality checks before results reached decision-makers.",
-    technologies: ["Python", "ETL", "SQL", "SHAP", "Statistical Modeling", "Data Quality"],
+    description: "ML system for diagnosing sales-forecast anomalies",
   },
   {
-    period: "December 2022 — August 2023",
+    period: "Dec 2022 – Aug 2023",
     role: "Data Systems Intern",
-    company: "Terra Drone Corporation",
+    company: "Terra Drone",
     href: "https://terra-drone.net/global/",
-    description:
-      "Built automated Google Cloud and SQL pipelines that made production reporting reproducible.",
-    technologies: ["Google Cloud", "SQL", "Data Pipelines"],
+    description: "Automated Google Cloud and SQL reporting pipelines",
+  },
+];
+
+export const education: Education[] = [
+  { period: "2026", school: "UC Berkeley", program: "Division of Data Science" },
+  {
+    period: "After graduation",
+    school: "BlueDot",
+    program: "Technical AI Safety Course (completed)",
   },
 ];
 
 export const projects: Project[] = [
   {
     title: "GeoGenie",
-    tier: "selected",
-    statusLabel: "",
     area: "Spatial AI",
-    links: [{ label: "GitHub", href: "https://github.com/mid9t/GeoGenie" }],
-    description:
-      "Natural-language spatial search. An LLM turns free-text intent into structured queries over hand-built geometric indexes, benchmarked down to the commit.",
-    technologies: ["Python", "NumPy", "FastAPI", "LLMs"],
+    href: "https://github.com/mid9t/GeoGenie",
+    short: "natural-language spatial search",
   },
   {
     title: "RCA-Demo",
-    tier: "also",
-    statusLabel: "",
     area: "Applied ML",
-    links: [{ label: "GitHub", href: "https://github.com/mid9t/RCA-Demo" }],
+    href: "https://github.com/mid9t/RCA-Demo",
     short: "root-cause analysis for sales anomalies",
-    description: "Automated root-cause analysis for sales anomalies on synthetic data.",
-    technologies: ["Python", "SHAP", "Statistical Modeling"],
   },
   {
     title: "EEG-based Depression Classification",
-    tier: "also",
-    statusLabel: "",
     area: "Clinical ML",
-    links: [{ label: "Project page", href: withBase("/projects/eeg-based-mdd-classification/") }],
-    short: "leakage-safe clinical pipeline",
-    description:
-      "CNNs on effective-connectivity EEG features, built around evaluation rigor and leakage prevention.",
-    technologies: ["Python", "CNNs", "Granger Causality"],
+    href: withBase("/projects/eeg-based-mdd-classification/"),
+    short: "leakage-safe pipeline",
   },
 ];
 
-/**
- * Date is unknown. Non-ISO values sort ahead of dated pieces until a real
- * publication date is supplied.
- */
+/** Date is unknown. Until an ISO date is supplied, the platform is shown in its place. */
 export const externalArticles: ExternalArticle[] = [
   {
     title: "Does Density Help Out-of-Scope Detection? Auditing DAEDL on BERT",
-    outlet: "Data Science Collective",
     platform: "Medium",
     href: "https://medium.com/data-science-collective/does-density-help-out-of-scope-detection-auditing-daedl-on-bert-04fcdb7ac8d4",
     date: "2026-MM-DD",
-    summary:
-      "The public write-up of Epic Ranker. On CLINC150, multiplicative density scaling did not earn a better out-of-scope detector.",
-    detail:
-      "Density-aware evidential deep learning, ported from vision to BERT and tested on CLINC150. The project page carries the repository's seed-mean table; this essay is the public write-up.",
-    codeHref: "https://github.com/mid9t/ER-1-Epistemic-Ranker-",
   },
 ];
 
 /** Formal papers. Empty until a real title, author list, and link exist. */
 export const publications: Publication[] = [];
 
-/**
- * Topics being written up. These are not submissions and not acceptances.
- * ICML is a target venue only.
- */
-export const manuscripts: Manuscript[] = [
-  {
-    topic: "False discovery rates in automated research",
-    status: "In preparation",
-    note: "Draws on Skeptic. No manuscript title yet. ICML is a target venue, not a submission or an acceptance.",
-  },
-  {
-    topic: "Activation-based probing and monitoring",
-    status: "In preparation",
-    note: "Draws on the activation-monitoring study. No manuscript title yet. ICML is a target venue, not a submission or an acceptance.",
-  },
-];
+/** Topics being written up. These are not submissions and not acceptances. */
+export const manuscriptsHeading = "Papers in preparation · targeting ICML";
 
-export type Manuscript = {
-  topic: string;
-  status: "In preparation";
-  note: string;
-};
+export const manuscripts: Manuscript[] = [
+  { topic: "False discovery rates in automated research", projectSlug: "skeptic" },
+  { topic: "Activation-based probing and monitoring", projectSlug: "activation-monitoring" },
+];
 
 export function publicationHref(publication: Publication): string {
   return publication.links.pdf ?? publication.links.arxiv ?? publication.links.code ?? "";

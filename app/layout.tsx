@@ -41,7 +41,7 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${inter.variable} ${sourceSerif.variable}`}>
-      <body className="font-sans antialiased">{children}</body>
+      <body className="flex min-h-dvh flex-col font-sans antialiased">{children}</body>
     </html>
   );
 }

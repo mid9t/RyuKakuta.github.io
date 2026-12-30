@@ -17,16 +17,17 @@ Live: [https://mid9t.github.io/RyuKakuta.github.io/](https://mid9t.github.io/Ryu
 ## Project layout
 
 ```
-app/                  # Routes (homepage, /articles, /projects/…)
-components/           # Portfolio UI (Hero, About, Experience, …)
+app/                  # Routes (/, /research, /articles, /background, /projects/…)
+components/           # Shared layout, compact list rows, project pages
 content/              # Typed data: experience, projects, article registry
 lib/                  # Shared helpers (base path, className utils)
 public/               # Static assets + self-contained article HTML bodies
 .github/workflows/    # Pages deploy pipeline
 ```
 
-Copy for the homepage (roles, projects, featured writing, résumé URL, socials)
-lives in [`content/portfolio.ts`](content/portfolio.ts). The article archive is
+Copy for the site (intro, interests, roles, education, projects, résumé URL, socials)
+lives in [`content/portfolio.ts`](content/portfolio.ts), and research projects live in
+[`content/research.ts`](content/research.ts). The writing list is
 generated from [`content/articles.ts`](content/articles.ts); each article body
 is a hand-authored HTML page under `public/articles/<slug>/index.html`.
 
@@ -82,8 +83,9 @@ In the repository settings, set **Pages → Source** to **GitHub Actions**.
 
 ## Editing content
 
-- **Experience / Projects / About / Contact copy** → edit `content/portfolio.ts`
-- **Article archive cards / dates / labels** → edit `content/articles.ts`
+- **About / Experience / Education / Projects / Contact copy** → edit `content/portfolio.ts`
+- **Research summaries and project pages** → edit `content/research.ts`
+- **Article titles / dates / groups** → edit `content/articles.ts`
 - **Article body prose** → edit `public/articles/<slug>/index.html`
 - **Theme tokens (colors, fonts)** → edit `app/globals.css`
 

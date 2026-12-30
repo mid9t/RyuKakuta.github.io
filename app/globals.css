@@ -93,7 +93,7 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-:where(#main, #about, #research, #interests, #writing, #background, #direction, #contact) {
+:where(#main, #about, #interests, #contact) {
   scroll-margin-top: 24px;
 }
 
