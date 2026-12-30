@@ -1,65 +1,101 @@
 import type { Metadata } from "next";
-import { archiveRows, featuredWriting, isIsoDate } from "@/content/archive";
-import { formatArticleDate, publicationsLead, publicationsTitle } from "@/content/articles";
-import { SiteHeader } from "@/components/site/site-header";
-import { SiteFooter } from "@/components/site/site-footer";
-import { Container } from "@/components/site/container";
-import { FeaturedInk } from "@/components/publications/featured-ink";
+import Link from "next/link";
+import {
+  articleHref,
+  articlesByGroup,
+  formatArticleMonth,
+  isIsoDate,
+  type Article,
+} from "@/content/articles";
+import {
+  externalArticles,
+  manuscripts,
+  manuscriptsHeading,
+  publicationHref,
+  publications,
+} from "@/content/portfolio";
+import { getResearchProject } from "@/content/research";
+import { Aside, CompactPage, Group, Row, entryName } from "@/components/site/compact";
+import { SiteLink } from "@/components/site/site-link";
+import { Citation } from "@/components/publications/citation";
+import { PaperLinks } from "@/components/publications/paper-links";
 
 export const metadata: Metadata = {
-  title: publicationsTitle,
-  description: publicationsLead(),
+  title: "Writing",
+  description: "Technical articles and essays on uncertainty estimation, model monitoring, and evidential deep learning.",
 };
 
+function Month({ date }: { date: string }) {
+  return <time dateTime={date}>{formatArticleMonth(date)}</time>;
+}
+
+function ArticleRows({ items }: { items: Article[] }) {
+  return items.map((article) => (
+    <Row key={article.slug} meta={<Month date={article.date} />}>
+      <SiteLink href={articleHref(article.slug)} className={entryName}>
+        {article.title}
+      </SiteLink>
+    </Row>
+  ));
+}
+
 export default function ArticlesPage() {
-  const rows = archiveRows();
-  const featured = featuredWriting();
-
   return (
-    <>
-      <SiteHeader current="writing" />
-      <main id="main">
-        <Container className="pt-14 pb-20 sm:pt-20">
-          <h1 className="font-serif text-pub font-medium text-ink">{publicationsTitle}</h1>
-          <p className="mt-5 max-w-[38rem] text-lead text-text-2">{publicationsLead()}</p>
-          {featured ? (
-            <div className="mt-12">
-              <FeaturedInk />
-            </div>
-          ) : null}
+    <CompactPage current="writing" title="Writing">
+      {publications.length > 0 ? (
+        <Group id="papers" title="Papers">
+          {publications.map((paper) => {
+            const href = publicationHref(paper);
+            return (
+              <Row key={paper.title} meta={paper.year}>
+                {href ? (
+                  <SiteLink href={href} className={entryName}>
+                    {paper.title}
+                  </SiteLink>
+                ) : (
+                  <span className={entryName}>{paper.title}</span>
+                )}
+                <Citation publication={paper} />
+                <PaperLinks links={paper.links} />
+              </Row>
+            );
+          })}
+        </Group>
+      ) : null}
 
-          <section aria-labelledby="notes-heading" className="pt-14">
-            <h2 id="notes-heading" className="sr-only">
-              All writing
-            </h2>
-            <div className="border-t border-ink">
-              {rows.map((row) => (
-                <a
-                  key={row.id}
-                  href={row.href}
-                  className="grid gap-2 border-b border-rule py-5 sm:grid-cols-[9rem_8rem_minmax(0,1fr)] sm:gap-6"
-                  {...(row.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                >
-                  {isIsoDate(row.date) ? (
-                    <time dateTime={row.date} className="text-meta text-text-3">
-                      {formatArticleDate(row.date)}
-                    </time>
-                  ) : (
-                    <span className="text-meta text-text-3">Date not listed</span>
-                  )}
-                  <span className="text-meta text-text-3">{row.typeLabel}</span>
-                  <span className="min-w-0">
-                    <span className="block text-[17px] leading-snug font-medium text-ink">{row.title}</span>
-                    <span className="mt-1 block max-w-[46rem] text-small text-text-2">{row.dek}</span>
-                    {row.external ? <span className="sr-only"> (opens in new tab)</span> : null}
-                  </span>
-                </a>
-              ))}
-            </div>
-          </section>
-        </Container>
-      </main>
-      <SiteFooter homeLink />
-    </>
+      <Group id="technical" title="Technical articles">
+        {externalArticles.map((article) => {
+          const dated = isIsoDate(article.date);
+          return (
+            <Row key={article.href} meta={dated ? <Month date={article.date} /> : article.platform}>
+              <SiteLink href={article.href} className={entryName}>
+                {article.title}
+              </SiteLink>
+              {dated ? <Aside>{article.platform}</Aside> : null}
+            </Row>
+          );
+        })}
+        <ArticleRows items={articlesByGroup("technical")} />
+      </Group>
+
+      <Group id="essays" title="Essays">
+        <ArticleRows items={articlesByGroup("essay")} />
+      </Group>
+
+      <Group id="in-preparation" title={manuscriptsHeading}>
+        {manuscripts.map((item) => (
+          <Row
+            key={item.topic}
+            meta={
+              <Link href={`/projects/${item.projectSlug}/`}>
+                {getResearchProject(item.projectSlug)?.name}
+              </Link>
+            }
+          >
+            {item.topic}
+          </Row>
+        ))}
+      </Group>
+    </CompactPage>
   );
 }

@@ -15,7 +15,7 @@ const TECHNOLOGIES = ["Python", "Convolutional Neural Networks", "Granger Causal
 export default function EegProjectPage() {
   return (
     <>
-      <SiteHeader />
+      <SiteHeader current="background" />
       <main id="main">
         <Container className="pt-12 pb-20">
           <article className="max-w-[65ch]">

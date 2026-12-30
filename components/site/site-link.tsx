@@ -14,11 +14,11 @@ function withNewTab(label: string | undefined): string | undefined {
 }
 
 /**
- * Article bodies are hand-authored HTML in `public/articles/<slug>/`, not App
- * Router pages. Client-side navigation would miss them.
+ * Article bodies in `public/articles/<slug>/` and files in `public/assets/`
+ * are not App Router pages. Client-side navigation would miss them.
  */
-function isHandAuthoredArticle(path: string): boolean {
-  return /^\/articles\/[^/]+\/?$/.test(path);
+function isStaticFile(path: string): boolean {
+  return /^\/articles\/[^/]+\/?$/.test(path) || path.startsWith("/assets/");
 }
 
 /** Internal app routes use next/link. Prefixed static paths and external URLs use <a>. */
@@ -33,7 +33,7 @@ export function SiteLink({ href, className, ariaLabel, children }: SiteLinkProps
 
   const local = href.startsWith(BASE_PATH) ? href.slice(BASE_PATH.length) || "/" : href;
 
-  if (isHandAuthoredArticle(local)) {
+  if (isStaticFile(local)) {
     return (
       <a href={withBase(local)} className={className} aria-label={ariaLabel}>
         {children}

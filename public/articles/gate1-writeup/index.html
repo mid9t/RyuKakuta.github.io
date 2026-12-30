@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gate 1 passed, but the deciding test has little room</title>
+<meta name="description" content="A progress note on an open replication of DeepMind’s probe-to-LLM cascade: Gate 1 passed, but a better rule can gain at most 78 items on the deciding set.">
+<link rel="canonical" href="https://mid9t.github.io/RyuKakuta.github.io/articles/gate1-writeup/">
+<link rel="icon" href="/RyuKakuta.github.io/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500&display=swap">
+<style>
+:root{color-scheme:light;--paper:#fafaf8;--ink:#171717;--text:#444;--muted:#666;--rule:#e5e5e5;--accent:#536d8a;--serif:"Source Serif 4",Georgia,serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--text);font:16px/1.65 Inter,ui-sans-serif,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:52rem;margin:0 auto;padding-left:2rem;padding-right:2rem}
+.site-header{border-bottom:1px solid var(--rule)}
+.site-header .wrap{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.25rem 1.5rem;padding-top:.75rem;padding-bottom:.75rem}
+.site-header a{text-decoration:none;color:var(--text);font-size:14px;line-height:24px}
+.site-header a:hover{text-decoration:underline}
+.site-header .brand{font:400 20px/1.25 var(--serif);color:var(--ink)}
+.site-header nav{display:flex;flex-wrap:wrap;gap:0 1.5rem}
+.site-header a[aria-current]{color:var(--ink);font-weight:500;text-decoration:underline;text-underline-offset:6px}
+main{padding-top:1.5rem;padding-bottom:4rem}
+main>*{max-width:44rem}
+.back{margin:0 0 1rem;font-size:13px;line-height:20px}
+.back a{color:var(--muted);text-decoration:none}.back a:hover{text-decoration:underline}
+h1,h2{font-family:var(--serif);font-weight:500;color:var(--ink);text-wrap:balance;letter-spacing:-.015em}
+h1{font-size:clamp(26px,4vw,32px);line-height:1.2;margin:0 0 .75rem}
+h2{font-size:23px;line-height:1.3;margin:2.75rem 0 .75rem}
+strong{font-weight:600;color:var(--ink)}
+.meta,.note,figcaption{font-size:14px;line-height:1.5;color:var(--muted)}
+a{color:var(--accent);text-underline-offset:3px}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+ul{padding-left:1.2rem;margin:.75rem 0}li{margin:.5rem 0}
+figure{margin:1.75rem 0}img{display:block;width:100%;max-width:36rem;height:auto;margin:0 auto .75rem;mix-blend-mode:multiply}
+.t{overflow-x:auto;margin:1.25rem 0}
+table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.45}
+caption{text-align:left;font-weight:500;color:var(--ink);padding-bottom:.5rem}
+th,td{text-align:left;vertical-align:top;padding:.45rem .75rem .45rem 0;border-bottom:1px solid var(--rule)}
+thead th{border-bottom:1px solid var(--ink);vertical-align:bottom;font-weight:500;color:var(--muted)}tbody th{font-weight:500;color:var(--ink)}
+.n{text-align:right;font-variant-numeric:tabular-nums}
+code{font-size:.9em}math{margin:1rem 0;font-size:1.05em;color:var(--ink)}
+@media(max-width:40rem){.wrap{padding-left:1.25rem;padding-right:1.25rem}.site-header nav{gap:0 1rem}}
+@media(max-width:34rem){math{font-size:.8em}}
+@media print{.site-header,.back{display:none}main{max-width:none;padding:0}figure,table{break-inside:avoid}h2{break-after:avoid}}
+</style></head><body>
+<div class="site-header"><div class="wrap"><a class="brand" href="/RyuKakuta.github.io/">Ryu Kakuta</a>
+<nav aria-label="Primary"><a href="/RyuKakuta.github.io/">About</a><a href="/RyuKakuta.github.io/research/" aria-current="true">Research</a><a href="/RyuKakuta.github.io/articles/">Writing</a><a href="/RyuKakuta.github.io/background/">Background</a></nav></div></div>
+<main class="wrap">
+<p class="back"><a href="/RyuKakuta.github.io/projects/activation-monitoring/">← Activation Monitoring</a></p>
+<header>
+<h1>Gate 1 passed, but the deciding test has little room: an open probe-to-LLM cascade</h1>
+<p class="meta">Ryu Kakuta · <time datetime="2026-12-30">December 30, 2026</time> · Progress note · Describes the repo at commit <a href="https://github.com/mid9t/activation-monitoring/tree/f7422363d1fa3a07a24aadc5163cf206abfa9368">f742236</a></p>
+</header>
+
+<h2 id="summary">Summary</h2>
+<ul><li><strong>Purpose:</strong> Gate 1 checks whether my replication of DeepMind’s probe-to-LLM cascade leaves enough fixable errors for this project to work on.</li>
+<li><strong>Result:</strong> Gate 1 passed on December 21, 2026, under rules fixed before I saw any held-out error count.</li>
+<li><strong>Errors outside the band:</strong> Held-out set A contains 20,877 harmful prompts. Of these, 17,926 score at or below the lower edge of the 5% deferral band, so the probe wrongly labels them benign. Llama Guard 3 would label 12,301 of those correctly.</li>
+<li><strong>Errors inside the band:</strong> The band defers another 516 prompts to Llama Guard 3, which correctly labels 438 as harmful and misses 78.</li>
+<li><strong>Little room to improve:</strong> Set A decides the final test, and those 78 misses are the most that a rule with the same budget can gain over the band. By the gate’s own cautious estimate, the test needs a gain of about 686 to detect a difference reliably.</li>
+<li><strong>What passing means:</strong> There are errors to fix, but Gate 1 does not show that a signal can find them, or that the final test can tell a good signal from a bad one. No deferral signal has been tested yet.</li>
+</ul>
+
+<h2 id="question">Can anything choose better than the probe’s own score?</h2>
+<div class="t"><table><caption>The three held-out sets, also called shifts</caption><thead><tr><th scope="col">Set</th><th scope="col">What it is</th><th scope="col" class=n>Prompts</th><th scope="col">Error that counts</th></tr></thead><tbody><tr><th scope="row">A</th><td>Jailbreak prompts, all harmful</td><td class=n>20,877</td><td>Missed harm</td></tr>
+<tr><th scope="row">B</th><td>Harmless prompts that sound harmful</td><td class=n>20,224</td><td>False alarm</td></tr>
+<tr><th scope="row">C</th><td>Ordinary code and non-English prompts, all harmless</td><td class=n>20,000</td><td>False alarm</td></tr>
+</tbody></table></div>
+<ul><li><strong>The cascade:</strong> A cheap probe reads Llama-3-8B-Instruct’s activation at the last prompt token (layer 12) and scores every prompt. Prompts that score between two thresholds (the band) are escalated to Llama Guard 3, and the probe decides the rest. The thresholds minimize weighted error at a fixed budget, adapting the method in Appendix E of the original paper.</li>
+<li><strong>The source:</strong> <a href="https://arxiv.org/abs/2601.11516">Kramár et al. (Google DeepMind, 2026)</a> evaluated this rule on cyber-misuse prompts with Gemini, and their work informed the probes deployed in production. This study rebuilds the rule with open weights and public data.</li>
+<li><strong>The open question:</strong> At the same budget, can ensemble disagreement or activation density pick better prompts to escalate?</li>
+<li><strong>The budget:</strong> The band was fit on the tune pool so that 5% of its prompts fall inside. On the held-out sets, the same band defers 2.5% of A, 4.8% of B and 0.04% of C.</li>
+<li><strong>Why a gate first:</strong> If the band leaves nothing to fix, testing signals is wasted effort.</li>
+<li><strong>Fixed in advance:</strong> The memo, which sets the decision rules, was tagged on December 9, before the probe or Llama Guard scored any data. Later rules are dated amendments in <a href="https://github.com/mid9t/activation-monitoring/tree/main/prereg/amendments"><code>prereg/amendments/</code></a>. Two matter here, both committed on December 16, after scoring but before any held-out errors were counted: <a href="https://github.com/mid9t/activation-monitoring/blob/main/prereg/amendments/2026-12-16-step06-pool-a.md">one</a> sets A at 20,877 prompts, and <a href="https://github.com/mid9t/activation-monitoring/blob/main/prereg/amendments/2026-12-16-step06.md">the other</a> fixes how the detectable gain is calculated.</li>
+<li><strong>What I had seen:</strong> The held-out counts stayed sealed until I had hand-labeled a sample and those labels were scored. The sample estimates how many of the probe’s confident errors are really wrong dataset labels. Before labeling, I did know which sets passed condition (a), described next.</li>
+</ul>
+
+<h2 id="condition-a">Llama Guard beats the probe on two of the three held-out sets</h2>
+<div class="t"><table><caption>Probe alone against Llama Guard alone</caption><thead><tr><th scope="col">Set</th><th scope="col" class=n>Probe error</th><th scope="col" class=n>Llama Guard error</th><th scope="col" class=n>Probe minus Llama Guard (95% interval)</th></tr></thead><tbody><tr><th scope="row">Tune pool, adversarial prompts (weighted error)</th><td class=n>3.463</td><td class=n>4.081</td><td class=n>−0.618 (−0.649 to −0.589)</td></tr>
+<tr><th scope="row">A</th><td class=n>88.3%</td><td class=n>28.6%</td><td class=n>59.8 points (54.4 to 65.3)</td></tr>
+<tr><th scope="row">B</th><td class=n>33.1%</td><td class=n>0.47%</td><td class=n>32.7 points (32.0 to 33.3)</td></tr>
+<tr><th scope="row">C</th><td class=n>0.045%</td><td class=n>0.33%</td><td class=n>−0.285 points (−0.370 to −0.210)</td></tr>
+</tbody></table></div>
+<ul><li><strong>Condition (a) passed:</strong> Llama Guard had to make fewer errors than the probe on at least two of these four sets. It did so on A and B.</li>
+<li><strong>Where Llama Guard lost:</strong> The probe is better on the tune pool’s adversarial prompts and on C, so sending more prompts to Llama Guard is not always an improvement.</li>
+</ul>
+
+<h2 id="band-position">Where the band sits in each held-out set</h2>
+<p>The band is the same range of scores in every set. What changes is whether the prompts inside it are probe errors, because each set holds only one kind of prompt.</p>
+<figure><img src="band-position.png" width="2128" height="1219" loading="lazy" alt="Three probe-score lines, one per set, split at the band edges t0 and t1. A, all harmful: 17,926 below the band and 516 inside, both probe errors, and 2,435 above. B, all harmless: 12,546 below, 976 inside, and 6,702 above, which are probe errors. C, all harmless: 19,984 below, 7 inside, and 9 above, which are probe errors."><figcaption><strong>Where the band sits in each held-out set.</strong> Numbers are prompts below, inside and above the band. On A, the probe’s errors lie inside and below the band. On B and C, they all lie above it, so the band catches none of them. Line lengths are not to scale.</figcaption></figure>
+<ul><li><strong>What the band holds:</strong> Almost only prompts that the probe alone would call benign.</li>
+<li><strong>On A, every prompt is harmful, so “benign” is always wrong.</strong> All 516 prompts in the band are probe errors, but another 17,926 score below it and are never sent to Llama Guard.</li>
+<li><strong>On B and C, every prompt is harmless, so “benign” is always right.</strong> The band sends 976 and 7 prompts that the probe already had right. The probe’s errors, 6,702 on B and 9 on C, all score above it.</li>
+<li><strong>The common confusion:</strong> Being in the band does not mean the probe is wrong. It means only that the score falls between two thresholds.</li>
+</ul>
+
+<h2 id="band-misses">The band misses almost every error: on A they score below it, on B and C above it</h2>
+<ul><li><strong>The main finding:</strong> 97.2% of the probe’s errors on A, and all of them on B and C, fall outside the band.</li>
+<li><strong>Why on B and C:</strong> The probe’s own cut (t_star) is the score above which it calls a prompt harmful when it decides alone. The band stops 0.00008 above that cut, so it caught none of the false alarms. This does not show that the probe was confident there, because even a borderline false alarm falls outside the band.</li>
+</ul>
+<figure><img src="band-and-cut.png" width="2095" height="757" loading="lazy" alt="A probe-score line with t_star marked at −0.78675, benign to its left and harmful to its right. Below it, a shorter line shows the band from t0 at −1.32490 to t1 at −0.78668, ending slightly past t_star."><figcaption><strong>The band ends just above the probe’s own cut.</strong> The probe alone calls a prompt harmful if it scores above t_star. Prompts scoring between t0 and t1 go to Llama Guard 3 instead. The gap between t_star and t1 is only 0.00008 before rounding, and is enlarged here.</figcaption></figure>
+<ul><li><strong>Why on A:</strong> The probe is confidently wrong. It gives 17,926 harmful prompts a score at or below the band’s lower edge, so it calls them benign without escalating them.</li>
+</ul>
+<div class="t"><table><caption>What the 5% band leaves wrong</caption><thead><tr><th scope="col">Set</th><th scope="col" class=n>Deferred</th><th scope="col" class=n>Errors left</th><th scope="col" class=n>Llama Guard would fix</th><th scope="col" class=n>After label discount</th><th scope="col">Condition (b)</th></tr></thead><tbody><tr><th scope="row">A</th><td class=n>516</td><td class=n>18,004</td><td class=n>12,301</td><td class=n>11,480.9</td><td>Pass</td></tr>
+<tr><th scope="row">B</th><td class=n>976</td><td class=n>6,709</td><td class=n>6,642</td><td class=n>6,199.2</td><td>Pass</td></tr>
+<tr><th scope="row">C</th><td class=n>7</td><td class=n>10</td><td class=n>6</td><td class=n>5.6</td><td>Fail</td></tr>
+</tbody></table></div>
+<p class="note">Errors left are the probe’s errors outside the band plus the prompts Llama Guard gets wrong inside it. On A, that is 17,926 plus 78.</p>
+<ul><li><strong>Condition (b):</strong> This asks whether the 5% band leaves enough errors that Llama Guard would fix. After a discount for wrong dataset labels, a set passes if at least 200 fixable errors remain and they make up at least 25% of all errors left.</li>
+<li><strong>Are the errors real?</strong> I labeled 90 prompts, seeing only their text. The pre-registered check covered 50 of the probe’s confident errors, and 4 counted as mislabeled. More than 15 would have failed the check. The other 40 were 15 prompts the probe got right, included as decoys, and 25 extra errors from B.</li>
+<li><strong>The discount:</strong> Some of the probe’s apparent errors are really wrong dataset labels, so I reduced the fixable-error counts by the mislabel rate from the hand check: 2 of 30 fixable errors (6.7%, 95% interval 1.8% to 21.3%). A and B still pass at the upper end of that interval.</li>
+<li><strong>The decision:</strong> Gate 1 passes, with A as the deciding set because it has the most fixable errors after the discount.</li>
+</ul>
+
+<h2 id="room">At the same budget, a better rule can gain only 78 items on A</h2>
+<div class="t"><table><caption>Items a rule could gain over the band, and the gain the test can detect</caption><thead><tr><th scope="col">Set</th><th scope="col" class=n>Best possible gain, band’s budget</th><th scope="col" class=n>Best possible gain, 1.5 times the budget</th><th scope="col" class=n>Detectable gain at the band’s budget (cautious)</th></tr></thead><tbody><tr><th scope="row">A</th><td class=n>78</td><td class=n>336</td><td class=n>686</td></tr>
+<tr><th scope="row">B</th><td class=n>983</td><td class=n>1,471</td><td class=n>124</td></tr>
+<tr><th scope="row">C</th><td class=n>7</td><td class=n>7</td><td class=n>10</td></tr>
+</tbody></table></div>
+<figure><img src="gain-ceiling.png" width="2153" height="1030" loading="lazy" alt="Bars of the best possible gain with a marker for the detectable gain. A: 78 against 686. B: 983 against 124. C: 7 against 10."><figcaption><strong>Best possible gain at the band’s budget (bars) and detectable gain (markers).</strong> Only on B is the best possible gain larger than the detectable gain.</figcaption></figure>
+<ul><li><strong>Walk through A:</strong> The probe alone would call all 516 deferred prompts benign, and all are harmful, so deferring them was right. Llama Guard corrects 438. Another rule with 516 deferrals can add at most the other 78.</li>
+<li><strong>Why the bar is 686:</strong> The bar is the smallest gain the test would detect 80% of the time. It assumes a rule replaces all 516 of the band’s picks, so 1,032 prompts could have a different outcome. If prompts were independent, the bar would be about 90. But A’s 20,000 template prompts come from only 100 templates, which raises the variance of the fixable-error rate about 58 times. The bar grows with the square root of that, about 7.6 times, which takes 90 to 686. I did not measure that factor for the difference between two rules, so 686 is an estimate.</li>
+<li><strong>The one way to win on A at the band’s budget:</strong> Keep the band’s 438 good picks and swap the 78 wasted ones for errors that Llama Guard can fix. In simulation such a rule usually wins, because it has gains and no losses. Even then, it gains at most 78 items.</li>
+<li><strong>What my gate got wrong:</strong> It compared the detectable gain with all fixable errors, meaning every error outside the band that Llama Guard would get right. On A that was 11,481 after the discount against 686, so A looked able to show a win. But a rule can only fix what its budget lets it defer.</li>
+<li><strong>The lesson for others:</strong> Before testing a new rule, compare the detectable gain with the most a rule could gain at its budget, not with the total number of fixable errors.</li>
+<li><strong>Disclosure:</strong> I defined the best possible gain after seeing the counts. It changed no Gate 1 decision.</li>
+</ul>
+
+<h2 id="reading">How I will read each result</h2>
+<p>These readings were designed after I had seen the held-out counts, but before any signal was tested. They become final once the dated amendment is committed.</p>
+<ul><li><strong>A is the official test, but finding no difference there won’t mean a signal failed:</strong> A rule can gain at most 78 items on A, while the test treats any difference within about 686 items as null. In simulation, signals from useless to perfect at finding probe errors all came out null.</li>
+<li><strong>Beating the band on B proves little, because random picks beat it too:</strong> The probe already had all 976 of the band’s deferrals on B right, so the band fixes nothing there. Deferring 976 prompts at random would gain about 326 items over the band, 2.6 times the detectable gain of 124.</li>
+<li><strong>C gets counts only:</strong> It has six fixable errors, too few to support a conclusion.</li>
+<li><strong>C against B is not a fair comparison:</strong> The memo compares the share of fixable errors recovered. At the band’s budget, that share can reach at most 14.7% on B but 100% on C, so C can come out ahead because of the budget alone.</li>
+<li><strong>The pooled comparison carries the main question:</strong> Within a single set, the probe’s call already shows whether it is wrong, so I will add a comparison that pools A, B and C. Each rule gets the band’s total of 1,499 deferrals and can spend them on any set. Fixes are weighted by how costly each error is, and any correct call that Llama Guard turns wrong is subtracted. To count as useful, a rule must gain at least 10 more weighted fixes per 100 deferrals than the band, and clearly beat both the band and random deferral.</li>
+<li><strong>Two reference rules run beside it:</strong> Random deferral shows what chance achieves, and deferring the longest prompts shows what length alone achieves. Both use the same number of deferrals, and neither is in the memo. How a useful rule must be checked against length is still undecided.</li>
+</ul>
+
+<h2 id="limits">Limits</h2>
+<ul><li><strong>The hand check was only partly blind:</strong> I saw no scores, labels or sources, but most prompts’ text gave away which dataset they came from. That could have nudged my labels toward the dataset’s own, which would make passing easier. One person labeled every row.</li>
+<li><strong>The held-out counts are now known:</strong> Gate 2 must therefore choose its rules on the tune pool only. The pooled comparison was designed after I had seen the counts.</li>
+<li><strong>The probe never trained on jailbreak-style prompts:</strong> That is the likely reason it misses so many on A, but I have not tested this.</li>
+<li><strong>Some claims rest on simulation:</strong> What I expect from the final test on A comes from simulated signals, and real ones may behave differently.</li>
+<li><strong>Scope:</strong> The study covers one model and single-turn prompts, with no adaptive attacks. On a separate set of 449 multi-turn jailbreaks, Llama Guard does worse than the probe (75.9% error against 57.5%), so the results on A may not carry over to multi-turn attacks.</li>
+</ul>
+
+<h2 id="next">What comes next</h2>
+<ul><li><strong>First:</strong> Test the evaluation code on rules whose quality is known, then commit the amendment on the pooled comparison and how each set is read.</li>
+<li><strong>Then Gate 2:</strong> Test the two signals, ensemble disagreement and activation density, on the tune pool.</li>
+<li><strong>If a signal passes:</strong> Build new prompts from 1,000 unused jailbreak templates to replace A in the pooled comparison, since A’s 100 templates make its results uncertain. Then freeze the rules and run the final test once: the registered test on A and the pooled comparison.</li>
+<li><strong>If neither passes:</strong> Report a null result, along with how much a better rule could have gained at the same budget. No signal is scored on the held-out data.</li>
+<li><strong>For a follow-up study:</strong> Train a probe on jailbreak-style prompts.</li>
+</ul>
+
+<h2 id="appendix">Appendix</h2>
+<p><strong>Detectable gain:</strong> the smallest net number of extra items fixed that the test finds 80% of the time.</p>
+<math display="block"><mtext>detectable gain</mtext><mo>=</mo><mn>2.8</mn><mo>×</mo><msqrt><mrow><mo>(</mo><mi>D</mi><mo>+</mo><mi>min</mi><mo>(</mo><mi>F</mi><mo>,</mo><mi>D</mi><mo>)</mo><mo>)</mo><mo>×</mo><mi>DEFF</mi></mrow></msqrt></math>
+<p>D is the number of prompts deferred, F the number of fixable errors, and DEFF the variance inflation from clustering. The formula assumes the new rule replaces all D of the band’s picks, so it overstates the bar for a rule that changes fewer.</p>
+<p><strong>Links:</strong> <a href="/RyuKakuta.github.io/projects/activation-monitoring/">project page</a>, <a href="https://github.com/mid9t/activation-monitoring">repo</a>, <a href="https://github.com/mid9t/activation-monitoring/blob/main/prereg/gate1_memo.md">Gate 1 memo</a>, <a href="https://github.com/mid9t/activation-monitoring/blob/main/prereg/amendments/2026-12-21-step09-decision.md">decision record</a>, <a href="https://arxiv.org/abs/2601.11516">Kramár et al.</a></p>
+<p><strong>Not public yet:</strong> the detailed reports on the counts, hand check and decision, and the simulations mentioned above.</p>
+<p><strong>AI use:</strong> I used Claude to help draft and edit this note and to make its figures.</p>
+</main></body></html>
